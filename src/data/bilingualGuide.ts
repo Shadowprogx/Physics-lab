@@ -17,13 +17,22 @@ export interface Callout3DPoint {
   worldPos: [number, number, number];
 }
 
+export interface GuidePartSpec {
+  num: number;
+  nameEn: string;
+  descEn: string;
+  descAr: string;
+  worldPos: [number, number, number];
+  cameraOffset?: [number, number, number];
+}
+
 export interface BilingualExperimentSupplement {
   shortNameEn: string;
   settingsSummaryEn: string;
   objectiveEn: string;
   procedureEn: string[];
   examTipsEn: string[];
-  partsEn: { num: number; nameEn: string; descEn: string; descAr: string }[];
+  partsEn: GuidePartSpec[];
   callouts3D: Callout3DPoint[];
 }
 
@@ -109,12 +118,12 @@ export const BILINGUAL_GUIDE: Record<ExperimentId, BilingualExperimentSupplement
       'For the manual sheet cylinder (h = 55.90 mm, D = 30.10 mm), circumference 2πr = 94.56 mm.',
     ],
     partsEn: [
-      { num: 1, nameEn: 'Outside (External) Jaws', descEn: 'Measure external diameter or length', descAr: 'الفكان الخارجيان لقياس القطر أو الطول الخارجي' },
-      { num: 2, nameEn: 'Inside (Internal) Jaws', descEn: 'Measure inner bore diameter of rings & tubes', descAr: 'الفكان الداخليان لقياس القطر الداخلي للحلقات' },
-      { num: 3, nameEn: 'Main Scale Beam', descEn: 'Fixed precision metric scale in mm and cm', descAr: 'التدريج الرئيسي الثابت بالمليمتر والسنتيمتر' },
-      { num: 4, nameEn: 'Vernier Sliding Scale', descEn: '20-division scale providing 0.05 mm least count', descAr: 'تدريج الورنية المتحرك بدقة 0.05 mm' },
-      { num: 5, nameEn: 'Locking Screw', descEn: 'Secures the sliding jaw before reading', descAr: 'مسمار التثبيت لتأمين الفك قبل القراءة' },
-      { num: 6, nameEn: 'Depth Probe', descEn: 'Extends from the tail to measure hole depths', descAr: 'قضيب قياس العمق يتحرك مع الفك المتحرك' },
+      { num: 1, nameEn: 'Outside (External) Jaws', descEn: 'Measure external diameter or length', descAr: 'الفكان الخارجيان لقياس القطر أو الطول الخارجي', worldPos: [-2.15, 0.72, 0.16], cameraOffset: [0.2, 0.45, 3.8] },
+      { num: 2, nameEn: 'Inside (Internal) Jaws', descEn: 'Measure inner bore diameter of rings & tubes', descAr: 'الفكان الداخليان لقياس القطر الداخلي للحلقات', worldPos: [-2.15, 2.25, 0.16], cameraOffset: [0.2, 0.45, 3.8] },
+      { num: 3, nameEn: 'Main Scale Beam', descEn: 'Fixed precision metric scale in mm and cm', descAr: 'التدريج الرئيسي الثابت بالمليمتر والسنتيمتر', worldPos: [1.15, 1.62, 0.16], cameraOffset: [0.0, 0.45, 4.4] },
+      { num: 4, nameEn: 'Vernier Sliding Scale', descEn: '20-division scale providing 0.05 mm least count', descAr: 'تدريج الورنية المتحرك بدقة 0.05 mm', worldPos: [-0.85, 1.2, 0.22], cameraOffset: [0.0, 0.35, 3.4] },
+      { num: 5, nameEn: 'Locking Screw', descEn: 'Secures the sliding jaw before reading', descAr: 'مسمار التثبيت لتأمين الفك قبل القراءة', worldPos: [-0.95, 2.1, 0.16], cameraOffset: [0.1, 0.45, 3.5] },
+      { num: 6, nameEn: 'Depth Probe', descEn: 'Extends from the tail to measure hole depths', descAr: 'قضيب قياس العمق يتحرك مع الفك المتحرك', worldPos: [3.95, 1.56, 0.08], cameraOffset: [-0.4, 0.45, 4.2] },
     ],
     callouts3D: [
       { id: 'v_out', labelEn: 'Outside Jaws', labelAr: 'الفكان الخارجيان', worldPos: [-2.6, 0.35, 0.2] },
@@ -142,12 +151,12 @@ export const BILINGUAL_GUIDE: Record<ExperimentId, BilingualExperimentSupplement
       'Oral exam favorite: the Ratchet Knob uses a friction clutch to ensure constant measuring pressure without damaging the screw.',
     ],
     partsEn: [
-      { num: 1, nameEn: 'C-Frame', descEn: 'Rigid insulated frame stamped with 0–25 mm / 0.01 mm', descAr: 'الإطار المعدني الثابت ويحمل بيانات الدقة' },
-      { num: 2, nameEn: 'Anvil & Spindle', descEn: 'Carbide measuring faces that hold the specimen', descAr: 'السندان الثابت وعمود القياس المتحرك' },
-      { num: 3, nameEn: 'Lock Lever', descEn: 'Clamps the spindle to preserve the reading', descAr: 'ذراع القفل لتثبيت القراءة ومنع الدوران' },
-      { num: 4, nameEn: 'Sleeve (Main Scale)', descEn: 'Upper 1.0 mm ticks and lower 0.5 mm half-ticks', descAr: 'الكم الثابت: تدريج علوي 1mm وسفلي 0.5mm' },
-      { num: 5, nameEn: 'Rotating Thimble', descEn: '50 circular divisions (0.01 mm per division)', descAr: 'الجلبة الدوارة: 50 شرطة بدقة 0.01mm' },
-      { num: 6, nameEn: 'Ratchet Knob', descEn: 'Torque-limiting clutch for repeatable contact (3 clicks)', descAr: 'مقبض السقاطة لضمان ضغط منتظم بدون تلف' },
+      { num: 1, nameEn: 'C-Frame', descEn: 'Rigid insulated frame stamped with 0–25 mm / 0.01 mm', descAr: 'الإطار المعدني الثابت ويحمل بيانات الدقة', worldPos: [-1.0, 0.45, 0.25], cameraOffset: [0.2, 0.8, 4.6] },
+      { num: 2, nameEn: 'Anvil & Spindle', descEn: 'Carbide measuring faces that hold the specimen', descAr: 'السندان الثابت وعمود القياس المتحرك', worldPos: [-1.55, 1.9, 0.18], cameraOffset: [0.1, 0.35, 3.6] },
+      { num: 3, nameEn: 'Lock Lever', descEn: 'Clamps the spindle to preserve the reading', descAr: 'ذراع القفل لتثبيت القراءة ومنع الدوران', worldPos: [0.45, 2.22, 0.22], cameraOffset: [0.0, 0.35, 3.4] },
+      { num: 4, nameEn: 'Sleeve (Main Scale)', descEn: 'Upper 1.0 mm ticks and lower 0.5 mm half-ticks', descAr: 'الكم الثابت: تدريج علوي 1mm وسفلي 0.5mm', worldPos: [1.35, 1.95, 0.24], cameraOffset: [0.0, 0.25, 3.1] },
+      { num: 5, nameEn: 'Rotating Thimble', descEn: '50 circular divisions (0.01 mm per division)', descAr: 'الجلبة الدوارة: 50 شرطة بدقة 0.01mm', worldPos: [2.25, 1.95, 0.28], cameraOffset: [0.1, 0.25, 3.4] },
+      { num: 6, nameEn: 'Ratchet Knob', descEn: 'Torque-limiting clutch for repeatable contact (3 clicks)', descAr: 'مقبض السقاطة لضمان ضغط منتظم بدون تلف', worldPos: [3.35, 1.9, 0.16], cameraOffset: [0.2, 0.35, 3.8] },
     ],
     callouts3D: [
       { id: 'm_anvil', labelEn: 'Anvil', labelAr: 'السندان', worldPos: [-2.15, 1.85, 0.15] },
@@ -176,11 +185,11 @@ export const BILINGUAL_GUIDE: Record<ExperimentId, BilingualExperimentSupplement
       'Plot extension Δx = x_n − x₀ rather than raw ruler position x_n so the line passes cleanly through the origin.',
     ],
     partsEn: [
-      { num: 1, nameEn: 'Support Stand & Rod', descEn: 'Rigid vertical retort stand anchoring the spring', descAr: 'القاعدة والحامل الرأسي لتثبيت الزنبرك' },
-      { num: 2, nameEn: 'Helical Spring', descEn: 'Elastic coil stretching linearly within elastic limit', descAr: 'الزنبرك الحلزوني يستطيل خطياً مع الوزن' },
-      { num: 3, nameEn: 'Vertical Meter Scale', descEn: 'Graduated cm ruler for reading x₀ and x_n', descAr: 'المسطرة الرأسية المدرجة بالسنتيمتر' },
-      { num: 4, nameEn: 'Sliding Pointer', descEn: 'Red reference tip indicating exact extension', descAr: 'مؤشر القراءة الأحمر لتحديد الاستطالة بدقة' },
-      { num: 5, nameEn: 'Slotted Mass Hanger', descEn: 'Calibrated brass weights stacked in 20 g steps', descAr: 'حامل الأثقال المشقوقة (خطوات 20 جرام)' },
+      { num: 1, nameEn: 'Support Stand & Rod', descEn: 'Rigid vertical retort stand anchoring the spring', descAr: 'القاعدة والحامل الرأسي لتثبيت الزنبرك', worldPos: [-0.72, 2.75, 0.12], cameraOffset: [0.8, 0.4, 5.4] },
+      { num: 2, nameEn: 'Helical Spring', descEn: 'Elastic coil stretching linearly within elastic limit', descAr: 'الزنبرك الحلزوني يستطيل خطياً مع الوزن', worldPos: [0.56, 4.05, 0.16], cameraOffset: [0.45, 0.15, 4.4] },
+      { num: 3, nameEn: 'Vertical Meter Scale', descEn: 'Graduated cm ruler for reading x₀ and x_n', descAr: 'المسطرة الرأسية المدرجة بالسنتيمتر', worldPos: [-0.22, 2.85, 0.12], cameraOffset: [0.35, 0.15, 4.4] },
+      { num: 4, nameEn: 'Sliding Pointer', descEn: 'Red reference tip indicating exact extension', descAr: 'مؤشر القراءة الأحمر لتحديد الاستطالة بدقة', worldPos: [0.05, 3.05, 0.14], cameraOffset: [0.3, 0.15, 3.8] },
+      { num: 5, nameEn: 'Slotted Mass Hanger', descEn: 'Calibrated brass weights stacked in 20 g steps', descAr: 'حامل الأثقال المشقوقة (خطوات 20 جرام)', worldPos: [0.56, 2.0, 0.2], cameraOffset: [0.5, 0.2, 4.2] },
     ],
     callouts3D: [
       { id: 'h_spring', labelEn: 'Helical Spring', labelAr: 'الزنبرك الحلزوني', worldPos: [0.35, 3.6, 0.2] },
@@ -207,10 +216,10 @@ export const BILINGUAL_GUIDE: Record<ExperimentId, BilingualExperimentSupplement
       'Changing mass from 40 g to 80 g does NOT change T because T = 2π√(L/g) is independent of mass m.',
     ],
     partsEn: [
-      { num: 1, nameEn: 'Suspension Pin & Eyelet', descEn: 'Forward-mounted pivot ensuring pure left–right swing', descAr: 'دبوس وحلقة التعليق لحركة حرة يميناً ويساراً' },
-      { num: 2, nameEn: '100 cm Meter Scale', descEn: 'Background reference scale for measuring length L', descAr: 'مسطرة قياس طول الخيط حتى مركز الثقل' },
-      { num: 3, nameEn: 'Inextensible Thread', descEn: 'Lightweight fishing line of adjustable length L', descAr: 'خيط صيد خفيف غير قابل للتمدد' },
-      { num: 4, nameEn: 'Brass Bob & Masses', descEn: 'Stackable 40 g / 80 g / 120 g slotted bob assembly', descAr: 'ثقل البندول النحاسي مع كتل إضافية' },
+      { num: 1, nameEn: 'Suspension Pin & Eyelet', descEn: 'Forward-mounted pivot ensuring pure left–right swing', descAr: 'دبوس وحلقة التعليق لحركة حرة يميناً ويساراً', worldPos: [0.0, 5.15, 0.2], cameraOffset: [0.0, -0.1, 4.6] },
+      { num: 2, nameEn: '100 cm Meter Scale', descEn: 'Background reference scale for measuring length L', descAr: 'مسطرة قياس طول الخيط حتى مركز الثقل', worldPos: [-0.95, 3.25, -0.35], cameraOffset: [0.6, 0.15, 5.8] },
+      { num: 3, nameEn: 'Inextensible Thread', descEn: 'Lightweight fishing line of adjustable length L', descAr: 'خيط صيد خفيف غير قابل للتمدد', worldPos: [0.0, 3.35, 0.18], cameraOffset: [0.0, 0.1, 5.2] },
+      { num: 4, nameEn: 'Brass Bob & Masses', descEn: 'Stackable 40 g / 80 g / 120 g slotted bob assembly', descAr: 'ثقل البندول النحاسي مع كتل إضافية', worldPos: [0.0, 1.55, 0.22], cameraOffset: [0.0, 0.2, 4.4] },
     ],
     callouts3D: [
       { id: 'p_pivot', labelEn: 'Pivot Eyelet', labelAr: 'نقطة التعليق', worldPos: [0.0, 5.25, 0.2] },
@@ -237,10 +246,10 @@ export const BILINGUAL_GUIDE: Record<ExperimentId, BilingualExperimentSupplement
       'Dielectric constant k is dimensionless (no units) and always ≥ 1; inserting a dielectric multiplies capacitance by k.',
     ],
     partsEn: [
-      { num: 1, nameEn: 'Circular Aluminum Plates', descEn: 'Parallel conductive plates of area A = πr²', descAr: 'لوحا المكثف الدائريان بمساحة A = πr²' },
-      { num: 2, nameEn: 'Dielectric Slab', descEn: 'Interchangeable Glass, Paper, Acrylic, Mica, or Ceramic', descAr: 'شريحة المادة العازلة (زجاج، ورق، ميكا...)' },
-      { num: 3, nameEn: 'Electric Field Lines (E)', descEn: 'Visualized field vectors weakened by factor 1/k inside slab', descAr: 'خطوط المجال الكهربائي بين اللوحين' },
-      { num: 4, nameEn: 'Digital Capacitance Meter', descEn: 'Live multimeter displaying capacitance C in nF / pF', descAr: 'الأفوميتر الرقمي لقراءة السعة اللحظية' },
+      { num: 1, nameEn: 'Circular Aluminum Plates', descEn: 'Parallel conductive plates of area A = πr²', descAr: 'لوحا المكثف الدائريان بمساحة A = πr²', worldPos: [-1.05, 2.25, 0.25], cameraOffset: [0.6, 0.5, 4.6] },
+      { num: 2, nameEn: 'Dielectric Slab', descEn: 'Interchangeable Glass, Paper, Acrylic, Mica, or Ceramic', descAr: 'شريحة المادة العازلة (زجاج، ورق، ميكا...)', worldPos: [-1.05, 1.95, 0.78], cameraOffset: [0.85, 0.55, 4.4] },
+      { num: 3, nameEn: 'Electric Field Lines (E)', descEn: 'Visualized field vectors weakened by factor 1/k inside slab', descAr: 'خطوط المجال الكهربائي بين اللوحين', worldPos: [-1.05, 1.9, 0.14], cameraOffset: [0.4, 0.35, 3.8] },
+      { num: 4, nameEn: 'Digital Capacitance Meter', descEn: 'Live multimeter displaying capacitance C in nF / pF', descAr: 'الأفوميتر الرقمي لقراءة السعة اللحظية', worldPos: [2.35, 1.35, 0.65], cameraOffset: [-0.25, 0.75, 3.4] },
     ],
     callouts3D: [
       { id: 'd_plates', labelEn: 'Capacitor Plates', labelAr: 'لوحا المكثف', worldPos: [-1.15, 2.25, 0.15] },
@@ -266,11 +275,11 @@ export const BILINGUAL_GUIDE: Record<ExperimentId, BilingualExperimentSupplement
       'Always convert mA to Amperes (÷ 1000) before calculating R = V / I — e.g. 6 V ÷ 0.090 A = 66.67 Ω.',
     ],
     partsEn: [
-      { num: 1, nameEn: '0–12V / 2A DC Supply', descEn: 'Variable voltage dial, fuse holder, DC +/- posts & AC switch', descAr: 'مصدر الجهد المتغير وبكرة التحكم والفيوز ومفتاح التشغيل' },
-      { num: 2, nameEn: '9-Hole Socket Matrix', descEn: 'Each white square pad links 9 banana sockets as one node', descAr: 'مربعات التوصيل البيضاء (كل مربع عقدة كهربية واحدة)' },
-      { num: 3, nameEn: 'R₁ & R₂ Capsules', descEn: 'Clear cylindrical plug-in housings with color-coded resistors', descAr: 'كبسولتا المقاومات الشفافتان بحلقات الألوان القياسية' },
-      { num: 4, nameEn: 'Digital Ammeter (mA)', descEn: 'Left yellow meter wired in SERIES with the circuit', descAr: 'الأميتر الأصفر (يسار) موصل على التوالي لقياس التيار' },
-      { num: 5, nameEn: 'Digital Voltmeter (V)', descEn: 'Upper-right yellow meter wired in PARALLEL across R_eq', descAr: 'الفولتميتر الأصفر (يمين) موصل على التوازي لقياس الجهد' },
+      { num: 1, nameEn: '0–12V / 2A DC Supply', descEn: 'Variable voltage dial, fuse holder, DC +/- posts & AC switch', descAr: 'مصدر الجهد المتغير وبكرة التحكم والفيوز ومفتاح التشغيل', worldPos: [-0.68, 0.72, 1.62], cameraOffset: [0.3, 2.2, 3.2] },
+      { num: 2, nameEn: '9-Hole Socket Matrix', descEn: 'Each white square pad links 9 banana sockets as one node', descAr: 'مربعات التوصيل البيضاء (كل مربع عقدة كهربية واحدة)', worldPos: [0.55, 0.66, 0.18], cameraOffset: [0.2, 2.5, 3.2] },
+      { num: 3, nameEn: 'R₁ & R₂ Capsules', descEn: 'Clear cylindrical plug-in housings with color-coded resistors', descAr: 'كبسولتا المقاومات الشفافتان بحلقات الألوان القياسية', worldPos: [-0.55, 1.02, 0.25], cameraOffset: [0.15, 2.2, 3.1] },
+      { num: 4, nameEn: 'Digital Ammeter (mA)', descEn: 'Left yellow meter wired in SERIES with the circuit', descAr: 'الأميتر الأصفر (يسار) موصل على التوالي لقياس التيار', worldPos: [-3.25, 1.05, 0.42], cameraOffset: [0.35, 2.2, 3.4] },
+      { num: 5, nameEn: 'Digital Voltmeter (V)', descEn: 'Upper-right yellow meter wired in PARALLEL across R_eq', descAr: 'الفولتميتر الأصفر (يمين) موصل على التوازي لقياس الجهد', worldPos: [2.95, 1.85, -0.55], cameraOffset: [-0.25, 1.8, 3.6] },
     ],
     callouts3D: [
       { id: 'o_amm', labelEn: 'Ammeter (Series)', labelAr: 'أميتر (توالي)', worldPos: [-3.25, 1.88, -0.1] },

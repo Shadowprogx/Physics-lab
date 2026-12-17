@@ -1,11 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ExternalLink,
   Home,
   PanelRightOpen,
   RotateCcw,
   Tag,
   Volume2,
   VolumeX,
+  Youtube,
 } from 'lucide-react';
 import { soundEngine } from './audio/soundEngine';
 import { BenchTelemetryPanel } from './components/BenchTelemetryPanel';
@@ -18,10 +20,12 @@ import {
   type BenchModeTab,
 } from './components/StudyAndExamDrawer';
 import { TitleOverlay } from './components/TitleOverlay';
+import { BILINGUAL_GUIDE } from './data/bilingualGuide';
 import {
   BOOK_EXAMPLES,
   DIELECTRIC_MATERIALS,
   EXPERIMENTS,
+  EXPERIMENT_YOUTUBE_LINKS,
   HOOKE_SPRINGS,
   INITIAL_SIM_STATE,
 } from './data/experiments';
@@ -65,6 +69,7 @@ export default function App() {
   const [sidePanelOpen, setSidePanelOpen] = useState(true);
   const [activeTab, setActiveTab] = useState<BenchModeTab>('simulate');
   const [activeExample, setActiveExample] = useState<BookExample | null>(null);
+  const [highlightedPartNum, setHighlightedPartNum] = useState<number | null>(null);
   const [stagePulse, setStagePulse] = useState(false);
   const [scanKey, setScanKey] = useState(0);
   const [fxBurst, setFxBurst] = useState<{ key: number; variant: 'success' | 'action' }>({
@@ -104,13 +109,6 @@ export default function App() {
   useEffect(() => {
     document.body.dataset.state = phase;
   }, [phase]);
-
-  // Quietly warm up the 3D engine chunk in the background after Home screen paints
-  useEffect(() => {
-    if (phase !== 'title') return;
-    const t = window.setTimeout(prefetch3DScene, 700);
-    return () => window.clearTimeout(t);
-  }, [phase, prefetch3DScene]);
 
   useEffect(() => {
     return () => {
@@ -156,6 +154,7 @@ export default function App() {
         initialTab === 'video' && !hasLabVideo(id) ? 'simulate' : initialTab;
       setExperimentId(id);
       setActiveExample(null);
+      setHighlightedPartNum(null);
       setSidePanelOpen(true);
       setActiveTab(safeTab);
       setActiveQuestionId(getQuestionsForExperiment(id)[0]?.id ?? null);
@@ -218,6 +217,32 @@ export default function App() {
     sceneCmdRef.current?.setCameraPreset(preset);
   };
 
+  const handleHighlightPart = useCallback(
+    (partNum: number) => {
+      soundEngine.playClick(880);
+      if (highlightedPartNum === partNum) {
+        setHighlightedPartNum(null);
+        setCameraPreset('overview');
+        sceneCmdRef.current?.setCameraPreset('overview');
+        return;
+      }
+      setHighlightedPartNum(partNum);
+      const part = BILINGUAL_GUIDE[experimentId].partsEn.find((p) => p.num === partNum);
+      if (part) {
+        if (experimentId === 'dielectric' && partNum === 3) {
+          setSimState((s) => ({ ...s, showElectricField: true }));
+        }
+        sceneCmdRef.current?.focusWorldPoint(part.worldPos, part.cameraOffset);
+        sceneCmdRef.current?.triggerEffect('action');
+        if (window.innerWidth < 1024) {
+          workspaceScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+          mainStageScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    },
+    [experimentId, highlightedPartNum]
+  );
+
   const handleApplyBenchDemo = useCallback(
     (patch: Partial<LabSimState>, cam?: CameraPreset) => {
       soundEngine.playClick(920);
@@ -227,7 +252,7 @@ export default function App() {
         sceneCmdRef.current?.setCameraPreset(cam);
       }
       sceneCmdRef.current?.triggerEffect('action');
-      showStageToast('3D Live Proof Active', 'cyan');
+      showStageToast('3D Live', 'cyan');
       scrollTo3DStage(true);
     },
     [scrollTo3DStage, showStageToast]
@@ -243,7 +268,7 @@ export default function App() {
     setCameraPreset(targetCam);
     sceneCmdRef.current?.setCameraPreset(targetCam);
     sceneCmdRef.current?.triggerEffect('action');
-    showStageToast(`Running on 3D · ${ex.badgeEn}`, 'cyan');
+    showStageToast(ex.badgeEn, 'cyan');
     scrollTo3DStage(true);
 
     setProgress((prev) => {
@@ -266,7 +291,7 @@ export default function App() {
     soundEngine.playSuccess();
     sceneCmdRef.current?.triggerEffect('success');
     setFxBurst((prev) => ({ key: prev.key + 1, variant: 'success' }));
-    showStageToast('Mastered! إجابة صحيحة', 'emerald');
+    showStageToast('Correct! إجابة صحيحة', 'emerald');
     setProgress((prev) => {
       const st = prev.stations[expId];
       if (st.examPassedIds.includes(questionId)) return prev;
@@ -459,6 +484,7 @@ export default function App() {
   const handleResetCurrentStation = () => {
     soundEngine.playClick(600);
     setActiveExample(null);
+    setHighlightedPartNum(null);
     setSimState((prev) => ({
       ...prev,
       vernierMm: experimentId === 'vernier' ? INITIAL_SIM_STATE.vernierMm : prev.vernierMm,
@@ -537,6 +563,18 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <a
+            href={EXPERIMENT_YOUTUBE_LINKS[experimentId].url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Watch ${EXPERIMENT_YOUTUBE_LINKS[experimentId].labelEn} on YouTube`}
+            className="h-8 inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/12 px-2.5 text-xs font-bold text-rose-300 hover:bg-rose-600 hover:border-rose-500 hover:text-white transition-colors whitespace-nowrap"
+          >
+            <Youtube className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">YouTube</span>
+            <ExternalLink className="w-3 h-3 shrink-0 opacity-80" />
+          </a>
+
           <button
             type="button"
             tabIndex={-1}
@@ -659,8 +697,13 @@ export default function App() {
                   simState={simState}
                   cameraPreset={cameraPreset}
                   showLabels={showLabels}
+                  highlightedPartNum={highlightedPartNum}
                   commandRef={sceneCmdRef}
                   onPendulumTelemetry={setPendulumLive}
+                  onClearHighlightedPart={() => {
+                    soundEngine.playClick(640);
+                    setHighlightedPartNum(null);
+                  }}
                 />
               </Suspense>
 
@@ -736,6 +779,7 @@ export default function App() {
           progress={progress}
           activeExample={activeExample}
           activeQuestionId={activeQuestionId}
+          highlightedPartNum={highlightedPartNum}
           drawerScrollRef={drawerScrollRef}
           onClose={() => setSidePanelOpen(false)}
           onChangeTab={(nextTab) => {
@@ -743,6 +787,9 @@ export default function App() {
             const safeTab: BenchModeTab =
               nextTab === 'video' && !hasLabVideo(experimentId) ? 'simulate' : nextTab;
             setActiveTab(safeTab);
+            if (safeTab !== 'explore') {
+              setHighlightedPartNum(null);
+            }
             if (safeTab === 'quiz') {
               const labQuestions = getQuestionsForExperiment(experimentId);
               const targetQ =
@@ -753,6 +800,7 @@ export default function App() {
           }}
           onApplyExample={handleApplyExample}
           onClearActiveExample={() => setActiveExample(null)}
+          onHighlightPart={handleHighlightPart}
           onSelectQuestion={handleSelectQuestion}
           onApplyBenchDemo={handleApplyBenchDemo}
           onMarkQuestionPassed={handleMarkQuestionPassed}

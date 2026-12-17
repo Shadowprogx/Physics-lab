@@ -280,14 +280,12 @@ export function InteractiveQuizDeck({
             key={currentQuestion.id}
             className="fx-panel-in rounded-xl border border-slate-800/90 bg-[#0d1424] p-4 space-y-3.5"
           >
-            {/* Clean Unboxed Metadata Header */}
             <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
               <span>
-                Q{currentIdx + 1}/{activeList.length} · {categoryText} ·{' '}
-                {EXP_SHORT_LABEL[currentQuestion.experimentId]}
+                Q{currentIdx + 1}/{activeList.length} · {categoryText}
               </span>
               {isQuestionPassed(currentQuestion) && (
-                <span className="text-emerald-400 font-bold">Mastered</span>
+                <span className="text-emerald-400 font-bold">Done</span>
               )}
             </div>
 
@@ -489,7 +487,7 @@ export function InteractiveQuizDeck({
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-cyan-400 transition-colors cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  <span>Show Deep Explanation</span>
+                  <span>Show Solution</span>
                 </button>
               )}
             </div>
@@ -508,7 +506,7 @@ export function InteractiveQuizDeck({
               <div className="fx-panel-in rounded-xl border border-blue-500/40 bg-[#091326] p-3.5 space-y-3">
                 <div className="space-y-1.5">
                   <div className="font-mono text-[11px] font-bold text-cyan-400">
-                    Step-by-Step Derivation · الحل خطوة بخطوة
+                    Solution · الحل
                   </div>
                   <div className="space-y-1 font-mono text-[11px] text-slate-200 break-words">
                     {currentQuestion.solutionStepsEn.map((st, i) => (
@@ -527,7 +525,7 @@ export function InteractiveQuizDeck({
 
                 <div className="rounded-lg bg-[#070b14] border border-emerald-500/30 p-2.5 space-y-1">
                   <div className="font-mono text-[11px] font-bold text-emerald-400">
-                    Deep Physics Insight · الفهم العميق
+                    Key Insight · الخلاصة
                   </div>
                   <p className="text-xs text-slate-200 leading-relaxed">
                     {currentQuestion.deepTakeawayEn}

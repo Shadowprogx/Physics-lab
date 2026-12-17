@@ -45,15 +45,10 @@ export function LiveFormulaIntuition({
           <span className="text-white font-extrabold">{v.totalMm.toFixed(2)} mm</span>
         </div>
 
-        <div className="text-xs text-slate-300 leading-relaxed">
-          {v.vernierDivision === 0
-            ? 'Vernier zero aligns directly on a whole millimeter tick — fractional reading is 0.00 mm.'
-            : `Jaw moved ${v.vernierFractionMm.toFixed(2)} mm past ${v.mainScaleMm} mm, bringing tick #${v.vernierDivision} into perfect alignment.`}
-        </div>
         <div dir="rtl" className="font-ar text-xs text-cyan-200/90 leading-relaxed">
           {v.vernierDivision === 0
-            ? `صفر الورنية منطبق تماماً على شرطة ${v.mainScaleMm} mm — إذن الكسر العشري يساوي صفر.`
-            : `الفك تخطى ${v.mainScaleMm} mm بمقدار ${v.vernierFractionMm.toFixed(2)} mm فانطبقت الشرطة رقم ${v.vernierDivision}. (محيط القاعدة لو D=${v.totalMm.toFixed(1)}mm هو ${liveCyl.circumferenceMm.toFixed(1)} mm)`}
+            ? `صفر الورنية منطبق على شرطة ${v.mainScaleMm} mm (الكسر = 0.00).`
+            : `الشرطة رقم ${v.vernierDivision} منطبقة (+${v.vernierFractionMm.toFixed(2)} mm) · محيط القاعدة ${liveCyl.circumferenceMm.toFixed(1)} mm.`}
         </div>
       </div>
     );
@@ -88,15 +83,10 @@ export function LiveFormulaIntuition({
           <span className="text-white font-extrabold">{m.totalMm.toFixed(2)} mm</span>
         </div>
 
-        <div className="text-xs text-slate-300 leading-relaxed">
-          {m.hasHalfMm
-            ? `Second half-turn (${m.revolutions.toFixed(2)} revs): lower 0.50 mm tick is exposed past ${m.sleeveWholeMm} mm — do NOT forget +0.50!`
-            : `First half-turn (${m.revolutions.toFixed(2)} revs): lower 0.50 mm tick is still covered by the thimble edge.`}
-        </div>
         <div dir="rtl" className="font-ar text-xs text-cyan-200/90 leading-relaxed">
           {m.hasHalfMm
-            ? `انتبه! الشرطة السفلية (0.50 mm) ظاهرة بعد ${m.sleeveWholeMm} mm — لازم نجمع 0.50 قبل إضافة شرطة الجلبة (${m.thimbleDivision}).`
-            : `الشرطة السفلية لسه مختفية تحت الجلبة — اجمع ${m.sleeveWholeMm}.00 + 0.${String(m.thimbleDivision).padStart(2, '0')} مباشرة.`}
+            ? `الشرطة السفلية (0.50 mm) ظاهرة بعد ${m.sleeveWholeMm} mm — اجمع 0.50 قبل إضافة ${m.thimbleDivision}.`
+            : `الشرطة السفلية مخفية — اجمع ${m.sleeveWholeMm}.00 + 0.${String(m.thimbleDivision).padStart(2, '0')} مباشرة.`}
         </div>
       </div>
     );
@@ -167,11 +157,8 @@ export function LiveFormulaIntuition({
           <span className="text-slate-500"> · T² = {p.tSquaredS2.toFixed(2)}</span>
         </div>
 
-        <div className="text-xs text-slate-300 leading-relaxed">
-          Bob mass ({simState.pendulumMassGrams} g) cancels out completely! Only √L and gravity g set the rhythm ({p.frequencyHz.toFixed(2)} Hz).
-        </div>
         <div dir="rtl" className="font-ar text-xs text-cyan-200/90 leading-relaxed">
-          لاحظ أن الكتلة ({simState.pendulumMassGrams} g) لا تظهر في المعادلة أصلاً! غيّرها بين 40g و 80g و 120g وستجد T ثابتاً عند {p.periodS.toFixed(3)} s.
+          الكتلة ({simState.pendulumMassGrams} g) لا تؤثر على الزمن الدوري — يعتمد فقط على L و g.
         </div>
       </div>
     );
@@ -207,15 +194,10 @@ export function LiveFormulaIntuition({
           <span className="text-emerald-400 font-extrabold">{c.cNanoF.toFixed(4)} nF</span>
         </div>
 
-        <div className="text-xs text-slate-300 leading-relaxed">
-          {simState.dielectricInserted
-            ? `${mat.nameEn} dipoles weaken internal E-field to 1/${c.computedK.toFixed(1)} of air, multiplying charge storage ${c.computedK.toFixed(1)}×.`
-            : 'Air gap only (k = 1.00) — baseline capacitance C₀. Insert a slab to watch C jump!'}
-        </div>
         <div dir="rtl" className="font-ar text-xs text-cyan-200/90 leading-relaxed">
           {simState.dielectricInserted
-            ? `استقطاب جزيئات ${mat.nameAr} يضعف المجال الداخلي إلى ${fieldStrengthPct}% فيرفع السعة ${c.computedK.toFixed(1)} أضعاف الهواء!`
-            : `الهواء فقط بين اللوحين (C₀ = ${c.c0NanoF.toFixed(4)} nF). أدخل الشريحة لمشاهدة القفزة اللحظية!`}
+            ? `${mat.nameAr} يضعف المجال الداخلي إلى ${fieldStrengthPct}% ويرفع السعة ${c.computedK.toFixed(1)}×.`
+            : `هواء فقط (C₀ = ${c.c0NanoF.toFixed(4)} nF) — أدخل الشريحة لمضاعفة السعة.`}
         </div>
       </div>
     );

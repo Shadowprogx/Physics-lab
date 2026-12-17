@@ -21,6 +21,10 @@ export type SceneEffectKind = 'action' | 'success' | 'record';
 
 export interface SceneCommandHandle {
   setCameraPreset: (preset: CameraPreset) => void;
+  focusWorldPoint: (
+    worldPos: [number, number, number],
+    cameraOffset?: [number, number, number]
+  ) => void;
   resetPendulumSwing: (angleDeg: number) => void;
   resetPendulumStopwatch: () => void;
   triggerEffect: (kind: SceneEffectKind) => void;
@@ -32,8 +36,10 @@ interface LabSceneCanvasProps {
   simState: LabSimState;
   cameraPreset: CameraPreset;
   showLabels: boolean;
+  highlightedPartNum: number | null;
   commandRef: React.MutableRefObject<SceneCommandHandle | null>;
   onPendulumTelemetry: (t: PendulumTelemetry) => void;
+  onClearHighlightedPart?: () => void;
 }
 
 interface CameraGoal {
@@ -142,11 +148,14 @@ export function LabSceneCanvas({
   simState,
   cameraPreset,
   showLabels,
+  highlightedPartNum,
   commandRef,
   onPendulumTelemetry,
+  onClearHighlightedPart,
 }: LabSceneCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const labelElsRef = useRef<Record<string, HTMLDivElement | null>>({});
+  const highlightPinElRef = useRef<HTMLDivElement | null>(null);
 
   // Latest React state mirrored in refs so WebGLRenderer mounts ONCE and never tears down
   const phaseRef = useRef(phase);
@@ -154,6 +163,7 @@ export function LabSceneCanvas({
   const presetRef = useRef(cameraPreset);
   const simRef = useRef(simState);
   const showLabelsRef = useRef(showLabels);
+  const highlightedPartRef = useRef<number | null>(highlightedPartNum);
   const aspectRef = useRef(1.5);
   const telemetryCbRef = useRef(onPendulumTelemetry);
 
@@ -162,10 +172,12 @@ export function LabSceneCanvas({
   presetRef.current = cameraPreset;
   simRef.current = simState;
   showLabelsRef.current = showLabels;
+  highlightedPartRef.current = highlightedPartNum;
   telemetryCbRef.current = onPendulumTelemetry;
 
   const transitionGoalRef = useRef<CameraGoal | null>(null);
   const pendulumRigRef = useRef<ReturnType<typeof buildPendulumRig> | null>(null);
+  const syncHighlightOverlayRef = useRef<(() => void) | null>(null);
 
   // Trigger smooth camera preset glide when experimentId or cameraPreset changes
   useEffect(() => {
@@ -175,6 +187,11 @@ export function LabSceneCanvas({
       aspectRef.current
     );
   }, [experimentId, cameraPreset]);
+
+  // Immediately position the projected highlight pin & 3D beacon whenever selected part changes
+  useEffect(() => {
+    syncHighlightOverlayRef.current?.();
+  }, [highlightedPartNum, experimentId]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -358,6 +375,50 @@ export function LabSceneCanvas({
     successSparks.visible = false;
     scene.add(successSparks);
 
+    // 4) Interactive 3D Part Spotlight Target Beacon (visible only when a part is selected in Guide -> Parts)
+    const highlightGroup = new THREE.Group();
+    highlightGroup.visible = false;
+    highlightGroup.renderOrder = 999;
+
+    const hlOuterGeo = new THREE.RingGeometry(0.24, 0.34, 36);
+    const hlOuterMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.95,
+      side: THREE.DoubleSide,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const hlOuterRing = new THREE.Mesh(hlOuterGeo, hlOuterMat);
+    hlOuterRing.renderOrder = 999;
+
+    const hlWaveGeo = new THREE.RingGeometry(0.34, 0.42, 36);
+    const hlWaveMat = new THREE.MeshBasicMaterial({
+      color: 0x7dd3fc,
+      transparent: true,
+      opacity: 0.55,
+      side: THREE.DoubleSide,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const hlWaveRing = new THREE.Mesh(hlWaveGeo, hlWaveMat);
+    hlWaveRing.renderOrder = 998;
+
+    const hlCoreGeo = new THREE.CircleGeometry(0.105, 24);
+    const hlCoreMat = new THREE.MeshBasicMaterial({
+      color: 0xfef08a,
+      transparent: true,
+      opacity: 0.98,
+      side: THREE.DoubleSide,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const hlCoreDot = new THREE.Mesh(hlCoreGeo, hlCoreMat);
+    hlCoreDot.renderOrder = 1000;
+
+    highlightGroup.add(hlWaveRing, hlOuterRing, hlCoreDot);
+    scene.add(highlightGroup);
+
     let ringTimer = -1;
     let sparkTimer = -1;
     let rimFlash = 0;
@@ -418,6 +479,22 @@ export function LabSceneCanvas({
           preset,
           aspectRef.current
         );
+      },
+      focusWorldPoint(
+        worldPos: [number, number, number],
+        cameraOffset: [number, number, number] = [0.4, 0.65, 4.0]
+      ) {
+        const target = new THREE.Vector3(...worldPos);
+        const refAspect = 1.52;
+        const aspectScale =
+          aspectRef.current < refAspect
+            ? Math.min(1.45, Math.pow(refAspect / Math.max(aspectRef.current, 0.75), 0.72))
+            : 1.0;
+        const offset = new THREE.Vector3(...cameraOffset).multiplyScalar(aspectScale);
+        transitionGoalRef.current = {
+          pos: target.clone().add(offset),
+          target,
+        };
       },
       resetPendulumSwing(angleDeg: number) {
         pendulumRigRef.current?.resetSwing(angleDeg);
@@ -597,6 +674,57 @@ export function LabSceneCanvas({
         telemetryCbRef.current(pendulumRigRef.current.getTelemetry());
       }
 
+      const updateHighlightVisuals = () => {
+        const hlNum = highlightedPartRef.current;
+        const hlPart =
+          hlNum !== null
+            ? BILINGUAL_GUIDE[expRef.current].partsEn.find((p) => p.num === hlNum) ?? null
+            : null;
+
+        if (hlPart) {
+          highlightGroup.visible = true;
+          highlightGroup.position.set(
+            hlPart.worldPos[0],
+            hlPart.worldPos[1],
+            hlPart.worldPos[2]
+          );
+          highlightGroup.lookAt(camera.position);
+
+          const pulse = 1 + 0.14 * Math.sin(elapsed * 5.2);
+          hlOuterRing.scale.setScalar(pulse);
+
+          const wavePhase = (elapsed * 1.15) % 1;
+          hlWaveRing.scale.setScalar(0.85 + wavePhase * 1.45);
+          hlWaveMat.opacity = (1 - wavePhase) * 0.65;
+        } else {
+          highlightGroup.visible = false;
+        }
+
+        const hlEl = highlightPinElRef.current;
+        if (hlEl && hlPart) {
+          const w = container?.clientWidth || 1;
+          const h = container?.clientHeight || 1;
+          projVec.set(hlPart.worldPos[0], hlPart.worldPos[1], hlPart.worldPos[2]).project(camera);
+          const visible = projVec.z > -1 && projVec.z < 1;
+          if (visible) {
+            const rawSx = (projVec.x * 0.5 + 0.5) * w;
+            const rawSy = (-projVec.y * 0.5 + 0.5) * h;
+            const sx = Math.max(115, Math.min(w - 115, rawSx));
+            const sy = Math.max(80, Math.min(h - 18, rawSy));
+            hlEl.style.opacity = '1';
+            hlEl.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -100%)`;
+          } else {
+            hlEl.style.opacity = '0';
+          }
+        }
+      };
+
+      syncHighlightOverlayRef.current = () => {
+        updateHighlightVisuals();
+        renderer.render(scene, camera);
+      };
+
+      updateHighlightVisuals();
       renderer.render(scene, camera);
 
       // Update projected 3D callout labels (zero React re-renders!)
@@ -658,6 +786,12 @@ export function LabSceneCanvas({
       pulseRingMat.dispose();
       sparkGeo.dispose();
       sparkMat.dispose();
+      hlOuterGeo.dispose();
+      hlOuterMat.dispose();
+      hlWaveGeo.dispose();
+      hlWaveMat.dispose();
+      hlCoreGeo.dispose();
+      hlCoreMat.dispose();
       particleTex.dispose();
       benchGeo.dispose();
       benchMat.dispose();
@@ -673,10 +807,15 @@ export function LabSceneCanvas({
         container.removeChild(renderer.domElement);
       }
       commandRef.current = null;
+      syncHighlightOverlayRef.current = null;
     };
   }, [commandRef]);
 
   const activeCallouts = BILINGUAL_GUIDE[experimentId].callouts3D;
+  const highlightedPart =
+    highlightedPartNum !== null
+      ? BILINGUAL_GUIDE[experimentId].partsEn.find((p) => p.num === highlightedPartNum) ?? null
+      : null;
 
   return (
     <div
@@ -685,6 +824,47 @@ export function LabSceneCanvas({
       className="relative w-full h-full overflow-hidden bg-[#0a101d]"
       aria-label="3D Physics Virtual Lab Viewport"
     >
+      {/* Highlighted Part Spotlight Callout (from Guide -> Parts click) */}
+      {highlightedPart && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden z-20">
+          <div
+            ref={highlightPinElRef}
+            data-testid="highlighted-part-pin"
+            style={{ willChange: 'transform' }}
+            className="absolute top-0 left-0 flex flex-col items-center"
+          >
+            <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-cyan-400/90 bg-[#071122]/95 px-2.5 py-1.5 shadow-xl shadow-cyan-950/70 backdrop-blur-md">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-400 font-mono text-[11px] font-extrabold text-slate-950">
+                {highlightedPart.num}
+              </span>
+              <div className="min-w-0 leading-tight">
+                <div className="text-xs font-bold text-white whitespace-nowrap">
+                  {highlightedPart.nameEn}
+                </div>
+                <div
+                  dir="rtl"
+                  className="font-ar text-[10px] text-cyan-200 whitespace-nowrap"
+                >
+                  {highlightedPart.descAr}
+                </div>
+              </div>
+              {onClearHighlightedPart && (
+                <button
+                  type="button"
+                  onClick={onClearHighlightedPart}
+                  aria-label="Clear part highlight"
+                  className="ml-0.5 rounded-md px-1 text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+            <div className="w-0.5 h-5 bg-gradient-to-b from-cyan-400 to-amber-300" />
+            <div className="h-2.5 w-2.5 rounded-full bg-amber-300 ring-4 ring-cyan-400/45" />
+          </div>
+        </div>
+      )}
+
       {/* Interactive 3D Floating Callout Labels (toggled via Labels button like Screenshot 5!) */}
       {showLabels && (
         <div className="pointer-events-none absolute inset-0 overflow-hidden z-10">

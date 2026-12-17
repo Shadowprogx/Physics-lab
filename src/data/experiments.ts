@@ -1006,3 +1006,43 @@ export const INITIAL_SIM_STATE: LabSimState = {
   ohmPowerOn: true,
   ohmReadings: [],
 };
+
+export interface ExperimentYoutubeLink {
+  url: string;
+  labelEn: string;
+  labelAr: string;
+}
+
+export const EXPERIMENT_YOUTUBE_LINKS: Record<ExperimentId, ExperimentYoutubeLink> = {
+  vernier: {
+    url: 'https://youtu.be/88sbZmOPju0',
+    labelEn: 'Experiment 01: Basic Measurement Techniques',
+    labelAr: 'فيديو شرح التجربة 01 على يوتيوب (الورنية والميكرومتر)',
+  },
+  micrometer: {
+    url: 'https://youtu.be/88sbZmOPju0',
+    labelEn: 'Experiment 01: Basic Measurement Techniques',
+    labelAr: 'فيديو شرح التجربة 01 على يوتيوب (الورنية والميكرومتر)',
+  },
+  hooke: {
+    url: 'https://youtu.be/hET3txfCxDs',
+    labelEn: "Experiment 02: Hooke's Law",
+    labelAr: 'فيديو شرح التجربة 02 على يوتيوب (قانون هوك)',
+  },
+  pendulum: {
+    url: 'https://youtu.be/LBb_W5XZ7c4',
+    labelEn: 'Experiment 03: Simple Pendulum',
+    labelAr: 'فيديو شرح التجربة 03 على يوتيوب (البندول البسيط)',
+  },
+  dielectric: {
+    url: 'https://youtu.be/6ivggE9Mj3I',
+    labelEn: 'Experiment 04: Determination of Dielectric Constant',
+    labelAr: 'فيديو شرح التجربة 04 على يوتيوب (ثابت العزل الكهربائي)',
+  },
+  ohm: {
+    url: 'https://youtu.be/imkyM1jyH3Q',
+    labelEn: "Experiment 05: Ohm's Law",
+    labelAr: 'فيديو شرح التجربة 05 على يوتيوب (قانون أوم)',
+  },
+};
+

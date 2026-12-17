@@ -4,15 +4,18 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  ExternalLink,
   FlaskConical,
   Lightbulb,
   LineChart,
+  LocateFixed,
   PanelRightClose,
   Play,
   Trash2,
   Trophy,
   Video,
   X,
+  Youtube,
 } from 'lucide-react';
 import {
   BILINGUAL_EXAMPLES,
@@ -22,6 +25,7 @@ import {
   BOOK_EXAMPLES,
   DIELECTRIC_MATERIALS,
   EXPERIMENTS,
+  EXPERIMENT_YOUTUBE_LINKS,
 } from '../data/experiments';
 import { DEEP_INTUITION_CARDS } from '../data/questionBank';
 import {
@@ -55,11 +59,13 @@ interface StudyAndExamDrawerProps {
   progress: PlayerProgress;
   activeExample: BookExample | null;
   activeQuestionId: string | null;
+  highlightedPartNum: number | null;
   drawerScrollRef?: RefObject<HTMLDivElement | null>;
   onClose: () => void;
   onChangeTab: (tab: BenchModeTab) => void;
   onApplyExample: (ex: BookExample) => void;
   onClearActiveExample: () => void;
+  onHighlightPart: (partNum: number) => void;
   onSelectQuestion: (question: LabQuestion) => void;
   onApplyBenchDemo: (patch: Partial<LabSimState>, camera?: CameraPreset) => void;
   onMarkQuestionPassed: (experimentId: ExperimentId, questionId: string) => void;
@@ -90,7 +96,7 @@ export function ActiveExampleCard({
         <div className="min-w-0">
           <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-cyan-400">
             <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-            <span className="truncate">RUNNING ON 3D · {example.badgeEn}</span>
+            <span className="truncate">3D LIVE · {example.badgeEn}</span>
           </div>
           <div className="mt-0.5 text-sm font-bold text-white leading-snug">
             {bi?.titleEn ?? example.titleAr}
@@ -106,9 +112,6 @@ export function ActiveExampleCard({
         </button>
       </div>
 
-      <p className="text-xs text-slate-200 leading-relaxed">
-        {bi?.liveActionEn ?? bi?.descEn}
-      </p>
       <p
         dir="rtl"
         className="font-ar text-xs text-cyan-200/95 bg-[#070d1b] rounded-lg px-3 py-2 border border-slate-800/90 leading-relaxed"
@@ -155,11 +158,13 @@ export function StudyAndExamDrawer({
   progress,
   activeExample,
   activeQuestionId,
+  highlightedPartNum,
   drawerScrollRef,
   onClose,
   onChangeTab,
   onApplyExample,
   onClearActiveExample,
+  onHighlightPart,
   onSelectQuestion,
   onApplyBenchDemo,
   onMarkQuestionPassed,
@@ -683,9 +688,31 @@ export function StudyAndExamDrawer({
           </div>
         )}
 
-        {/* TAB 2: GUIDE — DEEP WHY INTUITION + PARTS + LAWS + EXAM TRAPS */}
+        {/* TAB 2: GUIDE — YOUTUBE TUTORIAL + DEEP WHY INTUITION + PARTS + LAWS + EXAM TRAPS */}
         {resolvedTab === 'explore' && (
           <div className="fx-panel-in space-y-3.5">
+            <a
+              href={EXPERIMENT_YOUTUBE_LINKS[experimentId].url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center justify-between gap-3 rounded-xl border border-rose-500/35 bg-gradient-to-r from-rose-950/40 via-[#121627] to-[#0d1424] p-3 transition-colors hover:border-rose-400/70"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-500/35 bg-rose-500/15 text-rose-400 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+                  <Youtube className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-white truncate">
+                    {EXPERIMENT_YOUTUBE_LINKS[experimentId].labelEn}
+                  </div>
+                  <div dir="rtl" className="font-ar text-[11px] text-rose-200/90 truncate">
+                    {EXPERIMENT_YOUTUBE_LINKS[experimentId].labelAr}
+                  </div>
+                </div>
+              </div>
+              <ExternalLink className="w-4 h-4 text-rose-300 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+            </a>
+
             <div className="grid grid-cols-4 gap-1 rounded-xl bg-[#070b14] p-1 border border-slate-800/80">
               {(
                 [
@@ -788,25 +815,48 @@ export function StudyAndExamDrawer({
 
             {guideSubTab === 'parts' && (
               <div className="space-y-2.5">
-                {biGuide.partsEn.map((part) => (
-                  <div
-                    key={part.num}
-                    className="flex items-start gap-3 rounded-xl border border-slate-800/90 bg-[#0d1424] p-3"
-                  >
-                    <div className="w-7 h-7 rounded-full border border-blue-500/40 bg-blue-500/10 flex items-center justify-center font-mono text-xs font-bold text-blue-400 shrink-0 mt-0.5">
-                      {part.num}
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="text-xs font-bold text-white">{part.nameEn}</div>
-                      <div className="text-xs text-slate-400 leading-relaxed">
-                        {part.descEn}
+                {biGuide.partsEn.map((part) => {
+                  const isSelected = highlightedPartNum === part.num;
+                  return (
+                    <button
+                      key={part.num}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => onHighlightPart(part.num)}
+                      className={`w-full text-left flex items-start gap-3 rounded-xl border p-3 transition-all duration-150 cursor-pointer ${
+                        isSelected
+                          ? 'border-cyan-400 bg-[#0e1c36] shadow-md shadow-cyan-950/40'
+                          : 'border-slate-800/90 bg-[#0d1424] hover:border-blue-500/50 hover:bg-[#10192e]'
+                      }`}
+                    >
+                      <div
+                        className={`w-7 h-7 rounded-full border flex items-center justify-center font-mono text-xs font-bold shrink-0 mt-0.5 transition-colors ${
+                          isSelected
+                            ? 'border-cyan-300 bg-cyan-400 text-slate-950'
+                            : 'border-blue-500/40 bg-blue-500/10 text-blue-400'
+                        }`}
+                      >
+                        {part.num}
                       </div>
-                      <div dir="rtl" className="font-ar text-xs text-cyan-300/90 leading-relaxed">
-                        {part.descAr}
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-white">{part.nameEn}</span>
+                          <LocateFixed
+                            className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                              isSelected ? 'text-cyan-400' : 'text-slate-600'
+                            }`}
+                          />
+                        </div>
+                        <div className="text-xs text-slate-400 leading-relaxed">
+                          {part.descEn}
+                        </div>
+                        <div dir="rtl" className="font-ar text-xs text-cyan-300/90 leading-relaxed">
+                          {part.descAr}
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                ))}
+                    </button>
+                  );
+                })}
               </div>
             )}
 

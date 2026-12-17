@@ -182,7 +182,7 @@ export function BenchTelemetryPanel({
     card3 = {
       title: 'MASS m',
       value: String(simState.pendulumMassGrams),
-      sub: 'g (No effect on T)',
+      sub: 'g',
     };
     formulaLine = 'T = 2π √(L / g)';
   } else if (experimentId === 'dielectric') {
@@ -298,7 +298,7 @@ export function BenchTelemetryPanel({
             <div className="xl:col-span-6 space-y-2 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label htmlFor="vernier-slider" className="text-xs font-semibold text-slate-200">
-                  Slide Vernier Jaw (0 – 120 mm)
+                  Vernier Jaw (0–120 mm)
                 </label>
                 <div className="flex items-center gap-1">
                   <button
@@ -391,7 +391,7 @@ export function BenchTelemetryPanel({
             <div className="xl:col-span-6 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label htmlFor="micro-slider" className="text-xs font-semibold text-slate-200">
-                  Rotate Thimble &amp; Ratchet (0 – 25 mm)
+                  Thimble (0–25 mm)
                 </label>
                 <div className="flex items-center gap-1">
                   {([-0.5, -0.01, 0.01, 0.5] as number[]).map((delta) => (
@@ -528,7 +528,7 @@ export function BenchTelemetryPanel({
             <div className="flex-1 min-w-[240px] space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <label htmlFor="pendulum-length" className="font-semibold text-slate-200">
-                  Thread Length L (40 – 100 cm)
+                  Length L (40–100 cm)
                 </label>
                 <div className="flex items-center gap-2">
                   <span className="font-mono font-bold text-cyan-400 tabular-nums">
@@ -539,7 +539,7 @@ export function BenchTelemetryPanel({
                     onClick={() => onUpdateSim({ pendulumLengthCm: 86 })}
                     className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-semibold text-blue-300 hover:bg-slate-800 cursor-pointer"
                   >
-                    86 cm (Lab Sheet)
+                    86 cm
                   </button>
                 </div>
               </div>
@@ -652,7 +652,7 @@ export function BenchTelemetryPanel({
                       : 'bg-blue-600 text-white hover:bg-blue-500'
                   }`}
                 >
-                  {simState.dielectricInserted ? 'Remove Slab (Air C₀)' : 'Insert Slab (C)'}
+                  {simState.dielectricInserted ? 'Remove Slab' : 'Insert Slab'}
                 </button>
                 <button
                   type="button"
@@ -680,7 +680,7 @@ export function BenchTelemetryPanel({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <div className="flex justify-between text-[11px] mb-1">
-                  <label htmlFor="cap-d" className="text-slate-300">Separation / Thickness d</label>
+                  <label htmlFor="cap-d" className="text-slate-300">Gap d</label>
                   <span className="font-mono text-cyan-400 tabular-nums">
                     {simState.capacitorSeparationMm.toFixed(1)} mm
                   </span>
@@ -700,7 +700,7 @@ export function BenchTelemetryPanel({
               </div>
               <div>
                 <div className="flex justify-between text-[11px] mb-1">
-                  <label htmlFor="cap-dia" className="text-slate-300">Plate Diameter D</label>
+                  <label htmlFor="cap-dia" className="text-slate-300">Diameter D</label>
                   <span className="font-mono text-cyan-400 tabular-nums">
                     {simState.capacitorDiameterMm} mm
                   </span>
@@ -737,15 +737,15 @@ export function BenchTelemetryPanel({
                   }`}
                 >
                   <Power className="w-3.5 h-3.5" />
-                  <span>{simState.ohmPowerOn ? 'AC Power: ON' : 'AC Power: OFF'}</span>
+                  <span>{simState.ohmPowerOn ? 'Power ON' : 'Power OFF'}</span>
                 </button>
 
                 <span className="text-xs text-slate-400 ml-1">Circuit:</span>
                 {(
                   [
-                    ['single', 'Single (R₁)'],
-                    ['series', 'Series (R₁+R₂)'],
-                    ['parallel', 'Parallel (R₁ // R₂)'],
+                    ['single', 'Single'],
+                    ['series', 'Series'],
+                    ['parallel', 'Parallel'],
                   ] as [OhmCircuitMode, string][]
                 ).map(([mode, label]) => (
                   <button
@@ -778,7 +778,7 @@ export function BenchTelemetryPanel({
               <div className="sm:col-span-5">
                 <div className="flex justify-between text-[11px] mb-1">
                   <label htmlFor="ohm-voltage" className="text-slate-300 font-semibold">
-                    DC Supply Dial (0–12 V)
+                    Voltage (0–12 V)
                   </label>
                   <span className="font-mono font-bold text-cyan-400 tabular-nums">
                     {simState.ohmVoltageV.toFixed(1)} V

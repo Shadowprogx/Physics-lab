@@ -2,14 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   Clapperboard,
+  ExternalLink,
   Gauge,
   LineChart,
   Play,
   RotateCw,
   SlidersHorizontal,
+  Youtube,
 } from 'lucide-react';
 import { soundEngine } from '../audio/soundEngine';
-import { BOOK_EXAMPLES } from '../data/experiments';
+import { BOOK_EXAMPLES, EXPERIMENT_YOUTUBE_LINKS } from '../data/experiments';
 import type { CameraPreset, ExperimentId, LabSimState } from '../physics/types';
 
 export type VideoExperimentId = 'hooke' | 'ohm';
@@ -47,10 +49,9 @@ const OHM_PARALLEL_EXAMPLE = BOOK_EXAMPLES.ohm[0];
 
 const LAB_VIDEO_CONFIGS: Record<VideoExperimentId, LabVideoConfig> = {
   hooke: {
-    badgeEn: 'EXCLUSIVE · LAB 02 VIDEO',
-    titleEn: "Real Lab Walkthrough — Hooke's Law",
-    subtitleAr:
-      'شرح عملي حقيقي من داخل المعمل — حصري لتجربة قانون هوك مع ربط مباشر بالمجسم الـ 3D',
+    badgeEn: 'LAB 02 VIDEO',
+    titleEn: "Hooke's Law — Lab Walkthrough",
+    subtitleAr: '',
     defaultDurationLabel: '06:39',
     src: '/assets/aistudio/VID-20261217-WA0024_03c81913.mp4',
     poster: '/assets/hooke-video-poster.webp',
@@ -147,10 +148,9 @@ const LAB_VIDEO_CONFIGS: Record<VideoExperimentId, LabVideoConfig> = {
     ],
   },
   ohm: {
-    badgeEn: 'EXCLUSIVE · LAB 05 VIDEO',
-    titleEn: "Real Lab Walkthrough — Ohm's Law Circuit",
-    subtitleAr:
-      'شرح عملي حقيقي لتوصيل دائرة أوم على التوازي والأميتر والفولتميتر من داخل المعمل مع ربط مباشر بالـ 3D',
+    badgeEn: 'LAB 05 VIDEO',
+    titleEn: "Ohm's Law Circuit — Lab Walkthrough",
+    subtitleAr: '',
     defaultDurationLabel: '06:54',
     src: '/assets/aistudio/VID-20261217-WA0023_903372a7.mp4',
     poster: '/assets/ohm-video-poster.webp',
@@ -368,12 +368,7 @@ export function LabVideoPlayer({
           </span>
         </div>
 
-        <div className="space-y-0.5">
-          <h3 className="text-sm font-bold text-white leading-snug">{config.titleEn}</h3>
-          <p dir="rtl" className="font-ar text-xs text-emerald-200/90 leading-relaxed">
-            {config.subtitleAr}
-          </p>
-        </div>
+        <h3 className="text-sm font-bold text-white leading-snug">{config.titleEn}</h3>
 
         {/* Playback Speed Row */}
         <div className="flex items-center justify-between gap-2 pt-1">
@@ -478,10 +473,7 @@ export function LabVideoPlayer({
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2 px-0.5">
           <span className="font-mono text-[11px] font-bold text-slate-300 uppercase tracking-wider">
-            Video Chapters ({config.chapters.length})
-          </span>
-          <span dir="rtl" className="font-ar text-[11px] text-slate-400">
-            اضغط للانتقال الفوري للجزء
+            Chapters ({config.chapters.length})
           </span>
         </div>
 
@@ -538,6 +530,29 @@ export function LabVideoPlayer({
           })}
         </div>
       </div>
+
+      {/* Official YouTube Reference Link */}
+      <a
+        href={EXPERIMENT_YOUTUBE_LINKS[experimentId].url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group flex items-center justify-between gap-3 rounded-xl border border-rose-500/35 bg-gradient-to-r from-rose-950/35 via-[#111626] to-[#0d1424] p-3 transition-colors hover:border-rose-400/70"
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rose-500/35 bg-rose-500/15 text-rose-400 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+            <Youtube className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-white truncate">
+              {EXPERIMENT_YOUTUBE_LINKS[experimentId].labelEn}
+            </div>
+            <div dir="rtl" className="font-ar text-[11px] text-rose-200/90 truncate">
+              {EXPERIMENT_YOUTUBE_LINKS[experimentId].labelAr}
+            </div>
+          </div>
+        </div>
+        <ExternalLink className="w-4 h-4 text-rose-300 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+      </a>
     </div>
   );
 }

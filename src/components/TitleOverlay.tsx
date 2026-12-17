@@ -140,13 +140,32 @@ export function TitleOverlay({
       />
 
       <div className="relative mx-auto flex min-h-full w-full max-w-5xl flex-col justify-center px-4 py-6 sm:px-8 sm:py-8">
-        {/* Top Creator Signature + Sticker */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 fx-fade-up">
-          <div className="font-mono text-[11px] font-semibold tracking-[0.18em] text-cyan-400 uppercase">
-            Physics Lab · CS Year 1
+        {/* Top University Logo + Creator Signature */}
+        <header className="mb-6 sm:mb-8 flex flex-wrap items-center justify-between gap-4 fx-fade-up">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <img
+              src="/assets/aistudio/IMG_20261217_214844_216d8683.jpg"
+              alt="University of East Capital logo"
+              width={64}
+              height={64}
+              decoding="async"
+              fetchPriority="high"
+              className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 rounded-full object-cover ring-2 ring-indigo-400/45 shadow-lg shadow-indigo-950/60"
+            />
+            <div className="min-w-0">
+              <div className="font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] text-cyan-400 uppercase truncate">
+                University of East Capital
+              </div>
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                Physics Lab{' '}
+                <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-500 bg-clip-text text-transparent">
+                  3D
+                </span>
+              </h1>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             <span className="font-mono text-xs sm:text-sm font-bold tracking-wide text-slate-200">
               made by shady as always
             </span>
@@ -160,22 +179,6 @@ export function TitleOverlay({
               className="h-11 w-11 shrink-0 rounded-xl border-2 border-white object-cover object-top shadow-lg shadow-black/60 -rotate-6 transition-transform duration-200 hover:rotate-0 hover:scale-110"
             />
           </div>
-        </div>
-
-        {/* Clean Hero */}
-        <header
-          className="mb-6 sm:mb-8 space-y-1.5 fx-fade-up"
-          style={{ animationDelay: '50ms' }}
-        >
-          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.1] [text-wrap:balance]">
-            Six experiments,{' '}
-            <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-500 bg-clip-text text-transparent">
-              one 3D bench.
-            </span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-400 font-mono tabular-nums">
-            Pick an experiment below — each lab has its own 3D bench, worked examples &amp; 6-question quiz
-          </p>
         </header>
 
         {/* 6 Clean Standalone Experiment Cards — 1 col mobile, 2 cols tablet, 3×2 Bento on desktop */}
@@ -208,7 +211,7 @@ export function TitleOverlay({
                     onSelectExperiment(card.primaryStation);
                   }
                 }}
-                style={{ animationDelay: `${95 + idx * 45}ms` }}
+                style={{ animationDelay: `${25 + idx * 25}ms` }}
                 className={`fx-fade-up fx-spotlight-card group relative flex min-w-0 flex-col justify-between rounded-2xl border border-slate-800/90 bg-[#0c1322] p-5 transition-all duration-200 hover:-translate-y-1 hover:bg-[#10192d] hover:shadow-xl hover:shadow-blue-950/35 active:scale-[0.985] ${card.accentHoverBorder} cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500`}
               >
                 <div className="min-w-0">
