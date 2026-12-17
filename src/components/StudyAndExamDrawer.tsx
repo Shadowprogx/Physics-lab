@@ -11,6 +11,7 @@ import {
   Play,
   Trash2,
   Trophy,
+  Video,
   X,
 } from 'lucide-react';
 import {
@@ -41,9 +42,10 @@ import type {
 } from '../physics/types';
 import { InteractiveQuizDeck } from './InteractiveQuizDeck';
 import { LabChartSvg } from './LabChartSvg';
+import { LabVideoPlayer, hasLabVideo } from './LabVideoPlayer';
 import { LiveFormulaIntuition } from './LiveFormulaIntuition';
 
-export type BenchModeTab = 'simulate' | 'explore' | 'examples' | 'quiz';
+export type BenchModeTab = 'simulate' | 'explore' | 'examples' | 'quiz' | 'video';
 
 interface StudyAndExamDrawerProps {
   open: boolean;
@@ -174,6 +176,9 @@ export function StudyAndExamDrawer({
   const examples = BOOK_EXAMPLES[experimentId];
   const intuitionCards = DEEP_INTUITION_CARDS[experimentId];
   const stationProgress = progress.stations[experimentId];
+  const hasExclusiveVideo = hasLabVideo(experimentId);
+  const resolvedTab: BenchModeTab =
+    activeTab === 'video' && !hasExclusiveVideo ? 'simulate' : activeTab;
 
   const hookeFit = fitHookeSpringConstant(simState.hookeReadings);
   const gravityFit = estimateGravityFromPendulum(simState.pendulumReadings);
@@ -220,29 +225,44 @@ export function StudyAndExamDrawer({
     >
       {/* SINGLE TOP MODE BAR */}
       <div className="shrink-0 border-b border-slate-800/90 bg-[#0d1424] px-3 py-2.5 flex items-center gap-2">
-        <div className="flex-1 grid grid-cols-4 gap-1 rounded-xl bg-[#070b14] p-1 border border-slate-800/80 min-w-0">
+        <div
+          className={`flex-1 grid ${
+            hasExclusiveVideo ? 'grid-cols-5' : 'grid-cols-4'
+          } gap-1 rounded-xl bg-[#070b14] p-1 border border-slate-800/80 min-w-0`}
+        >
           {(
             [
               ['simulate', 'Live', LineChart],
               ['explore', 'Guide', BookOpen],
               ['examples', 'Examples', FlaskConical],
               ['quiz', 'Quiz', Trophy],
+              ...(hasExclusiveVideo
+                ? ([['video', 'Video', Video]] as [BenchModeTab, string, typeof BookOpen][])
+                : []),
             ] as [BenchModeTab, string, typeof BookOpen][]
-          ).map(([tabId, label, Icon]) => (
-            <button
-              key={tabId}
-              type="button"
-              onClick={() => onChangeTab(tabId)}
-              className={`h-8 inline-flex items-center justify-center gap-1 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap px-1 ${
-                activeTab === tabId
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-100'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5 shrink-0 hidden sm:block" />
-              <span>{label}</span>
-            </button>
-          ))}
+          ).map(([tabId, label, Icon]) => {
+            const isActive = resolvedTab === tabId;
+            const isVideoTab = tabId === 'video';
+            return (
+              <button
+                key={tabId}
+                type="button"
+                onClick={() => onChangeTab(tabId)}
+                className={`h-8 inline-flex items-center justify-center gap-1 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap px-1 ${
+                  isActive
+                    ? isVideoTab
+                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                      : 'bg-blue-600 text-white shadow-sm'
+                    : isVideoTab
+                      ? 'text-emerald-300 hover:text-emerald-200 hover:bg-emerald-500/10'
+                      : 'text-slate-400 hover:text-slate-100'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0 hidden sm:block" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
         </div>
 
         <button
@@ -261,7 +281,7 @@ export function StudyAndExamDrawer({
         className="lab-scroll lg:flex-1 lg:overflow-y-auto p-3.5 sm:p-4 space-y-3.5 text-sm min-w-0"
       >
         {/* LIVE APPLIED EXAMPLE CARD — Desktop side-by-side right beside the 3D stage (mobile renders it paired directly under the 3D stage!) */}
-        {activeExample && activeTab !== 'quiz' && (
+        {activeExample && resolvedTab !== 'quiz' && resolvedTab !== 'video' && (
           <div className="hidden lg:block">
             <ActiveExampleCard
               example={activeExample}
@@ -273,7 +293,7 @@ export function StudyAndExamDrawer({
         )}
 
         {/* TAB 1: LIVE — REAL-TIME SUBSTITUTED FORMULA INTUITION + DATA & GRAPH */}
-        {activeTab === 'simulate' && (
+        {resolvedTab === 'simulate' && (
           <div className="fx-panel-in space-y-3.5">
             <LiveFormulaIntuition experimentId={experimentId} simState={simState} />
 
@@ -664,7 +684,7 @@ export function StudyAndExamDrawer({
         )}
 
         {/* TAB 2: GUIDE — DEEP WHY INTUITION + PARTS + LAWS + EXAM TRAPS */}
-        {activeTab === 'explore' && (
+        {resolvedTab === 'explore' && (
           <div className="fx-panel-in space-y-3.5">
             <div className="grid grid-cols-4 gap-1 rounded-xl bg-[#070b14] p-1 border border-slate-800/80">
               {(
@@ -861,7 +881,7 @@ export function StudyAndExamDrawer({
         )}
 
         {/* TAB 3: EXAMPLES — INTERACTIVE 3D CARDS */}
-        {activeTab === 'examples' && (
+        {resolvedTab === 'examples' && (
           <div className="fx-panel-in space-y-3">
             {examples.map((ex) => {
               const biEx = BILINGUAL_EXAMPLES[ex.id];
@@ -922,7 +942,7 @@ export function StudyAndExamDrawer({
         )}
 
         {/* TAB 4: PER-EXPERIMENT INTERACTIVE QUIZ */}
-        {activeTab === 'quiz' && (
+        {resolvedTab === 'quiz' && (
           <InteractiveQuizDeck
             experimentId={experimentId}
             simState={simState}
@@ -932,6 +952,15 @@ export function StudyAndExamDrawer({
             onApplyProof={onApplyBenchDemo}
             onMarkPassed={onMarkQuestionPassed}
             onFailSound={onSubmitExamFail}
+          />
+        )}
+
+        {/* TAB 5 (EXCLUSIVE TO HOOKE'S LAW & OHM'S LAW): REAL LAB EXPLANATION VIDEO */}
+        {hasLabVideo(experimentId) && resolvedTab === 'video' && (
+          <LabVideoPlayer
+            experimentId={experimentId}
+            onApplyBenchDemo={onApplyBenchDemo}
+            onOpenLiveGraph={() => onChangeTab('simulate')}
           />
         )}
       </div>

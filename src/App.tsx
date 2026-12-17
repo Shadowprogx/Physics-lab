@@ -10,6 +10,7 @@ import {
 import { soundEngine } from './audio/soundEngine';
 import { BenchTelemetryPanel } from './components/BenchTelemetryPanel';
 import { FxBurstOverlay } from './components/FxBurstOverlay';
+import { hasLabVideo } from './components/LabVideoPlayer';
 import { PauseModal } from './components/StatusModals';
 import {
   ActiveExampleCard,
@@ -148,16 +149,21 @@ export default function App() {
   const hideAnswerForExam =
     isQuizMode && currentActiveQuestion?.kind === 'numeric';
 
-  const enterExperiment = useCallback((id: ExperimentId) => {
-    soundEngine.playClick(900);
-    setExperimentId(id);
-    setActiveExample(null);
-    setSidePanelOpen(true);
-    setActiveTab('simulate');
-    setActiveQuestionId(getQuestionsForExperiment(id)[0]?.id ?? null);
-    setCameraPreset('overview');
-    setPhase('playing');
-  }, []);
+  const enterExperiment = useCallback(
+    (id: ExperimentId, initialTab: BenchModeTab = 'simulate') => {
+      soundEngine.playClick(900);
+      const safeTab: BenchModeTab =
+        initialTab === 'video' && !hasLabVideo(id) ? 'simulate' : initialTab;
+      setExperimentId(id);
+      setActiveExample(null);
+      setSidePanelOpen(true);
+      setActiveTab(safeTab);
+      setActiveQuestionId(getQuestionsForExperiment(id)[0]?.id ?? null);
+      setCameraPreset('overview');
+      setPhase('playing');
+    },
+    []
+  );
 
   const handleSelectQuestion = useCallback((q: LabQuestion) => {
     soundEngine.playClick(760);
@@ -477,7 +483,8 @@ export default function App() {
     return (
       <TitleOverlay
         progress={progress}
-        onSelectExperiment={enterExperiment}
+        onSelectExperiment={(id) => enterExperiment(id)}
+        onOpenLabVideo={(id) => enterExperiment(id, 'video')}
         onPrefetchBench={prefetch3DScene}
       />
     );
@@ -571,7 +578,7 @@ export default function App() {
           {/* DEDICATED UNOBSTRUCTED 3D STAGE CARD */}
           <div
             className={`relative ${
-              activeExample && activeTab !== 'quiz'
+              activeExample && activeTab !== 'quiz' && activeTab !== 'video'
                 ? 'h-[260px] sm:h-[320px]'
                 : 'h-[300px] sm:h-[360px]'
             } lg:h-auto lg:flex-1 lg:min-h-[385px] w-full rounded-2xl border bg-[#0a101d] overflow-hidden flex flex-col shadow-xl shadow-black/25 transition-all duration-300 ${
@@ -687,7 +694,7 @@ export default function App() {
           </div>
 
           {/* MOBILE-ONLY PAIRED RUNNING EXAMPLE — Sits immediately with the 3D stage at top of viewport when Run on 3D is clicked */}
-          {activeExample && activeTab !== 'quiz' && (
+          {activeExample && activeTab !== 'quiz' && activeTab !== 'video' && (
             <div className="lg:hidden shrink-0 w-full min-w-0">
               <ActiveExampleCard
                 example={activeExample}
@@ -723,7 +730,7 @@ export default function App() {
         {/* RIGHT / BOTTOM: INTERACTIVE BILINGUAL STUDY / EXAMPLES / PER-LAB QUIZ PANEL */}
         <StudyAndExamDrawer
           open={sidePanelOpen}
-          activeTab={activeTab}
+          activeTab={!hasLabVideo(experimentId) && activeTab === 'video' ? 'simulate' : activeTab}
           experimentId={experimentId}
           simState={simState}
           progress={progress}
@@ -733,8 +740,10 @@ export default function App() {
           onClose={() => setSidePanelOpen(false)}
           onChangeTab={(nextTab) => {
             soundEngine.playClick(820);
-            setActiveTab(nextTab);
-            if (nextTab === 'quiz') {
+            const safeTab: BenchModeTab =
+              nextTab === 'video' && !hasLabVideo(experimentId) ? 'simulate' : nextTab;
+            setActiveTab(safeTab);
+            if (safeTab === 'quiz') {
               const labQuestions = getQuestionsForExperiment(experimentId);
               const targetQ =
                 labQuestions.find((q) => q.id === activeQuestionId) ??

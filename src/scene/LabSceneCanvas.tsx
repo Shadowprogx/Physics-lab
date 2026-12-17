@@ -201,7 +201,7 @@ export function LabSceneCanvas({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.82;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -320,35 +320,10 @@ export function LabSceneCanvas({
     // Build ONLY the currently active experiment rig on initial mount
     getOrBuildRig(expRef.current);
 
-    // === 3D VISUAL EFFECTS LAYER (Ultra-lightweight: 3 draw calls total) ===
+    // === 3D TRANSIENT FEEDBACK LAYER (Zero idle draw calls; visible only on action/success) ===
     const particleTex = createSoftParticleTexture();
 
-    // 1) Floating Studio Light Motes (ambient optical lab atmosphere)
-    const moteCount = 46;
-    const motePositions = new Float32Array(moteCount * 3);
-    const moteSeeds = new Float32Array(moteCount * 2);
-    for (let i = 0; i < moteCount; i++) {
-      motePositions[i * 3] = (Math.random() - 0.5) * 10.5;
-      motePositions[i * 3 + 1] = 0.5 + Math.random() * 4.2;
-      motePositions[i * 3 + 2] = (Math.random() - 0.5) * 6.5;
-      moteSeeds[i * 2] = Math.random() * Math.PI * 2;
-      moteSeeds[i * 2 + 1] = 0.35 + Math.random() * 0.55;
-    }
-    const moteGeo = new THREE.BufferGeometry();
-    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePositions, 3));
-    const moteMat = new THREE.PointsMaterial({
-      color: 0x7dd3fc,
-      size: 0.14,
-      map: particleTex,
-      transparent: true,
-      opacity: 0.38,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const studioMotes = new THREE.Points(moteGeo, moteMat);
-    scene.add(studioMotes);
-
-    // 2) Expanding Holographic Bench Pulse Ring (triggered on Run on 3D / Record / Success)
+    // 1) Expanding Holographic Bench Pulse Ring (triggered on Run on 3D / Record / Success)
     const pulseRingGeo = new THREE.RingGeometry(0.84, 1.0, 48);
     const pulseRingMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
@@ -549,18 +524,6 @@ export function LabSceneCanvas({
         }
       });
 
-      // Animate floating ambient studio motes
-      const moteAttr = moteGeo.attributes.position as THREE.BufferAttribute;
-      for (let i = 0; i < moteCount; i++) {
-        const phaseSeed = moteSeeds[i * 2];
-        const speedSeed = moteSeeds[i * 2 + 1];
-        let y = moteAttr.getY(i) + dt * 0.14 * speedSeed;
-        if (y > 4.7) y = 0.45;
-        moteAttr.setY(i, y);
-        moteAttr.setX(i, moteAttr.getX(i) + Math.sin(elapsed * 0.65 + phaseSeed) * dt * 0.06);
-      }
-      moteAttr.needsUpdate = true;
-
       // Animate expanding bench pulse ring
       if (ringTimer >= 0) {
         ringTimer += dt;
@@ -691,8 +654,6 @@ export function LabSceneCanvas({
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       controls.dispose();
       Object.values(rigs).forEach((r) => r?.dispose());
-      moteGeo.dispose();
-      moteMat.dispose();
       pulseRingGeo.dispose();
       pulseRingMat.dispose();
       sparkGeo.dispose();
